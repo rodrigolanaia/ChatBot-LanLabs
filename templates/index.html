@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>LANLABS Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: "Inter", system-ui, sans-serif;
+            background: #020617;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e5e7eb;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 760px;
+            height: 86vh;
+            background: #020617;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #1e293b;
+            box-shadow: 0 40px 90px rgba(0,0,0,.9);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 26px;
+            background: linear-gradient(90deg, #0f172a, #020617);
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #020617;
+            font-size: 18px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .brand span {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #22c55e;
+        }
+
+        /* Chat */
+        .chat {
+            flex: 1;
+            padding: 26px;
+            overflow-y: auto;
+        }
+
+        /* NUEVO ESTILO DE MENSAJES */
+        .msg {
+            max-width: 72%;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            border: 1px solid #1e293b;
+        }
+
+        .msg.bot {
+            border-left: 4px solid #38bdf8;
+            border-radius: 6px 12px 12px 6px;
+        }
+
+        .msg.user {
+            margin-left: auto;
+            border-right: 4px solid #6366f1;
+            border-radius: 12px 6px 6px 12px;
+            text-align: left;
+        }
+
+        .msg strong {
+            color: #38bdf8;
+        }
+
+        .msg em {
+            color: #a5b4fc;
+        }
+
+        /* Input */
+        .input-box {
+            padding: 18px 24px;
+            border-top: 1px solid #1e293b;
+            background: #020617;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 14px;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            background: #020617;
+            color: #e5e7eb;
+            outline: none;
+        }
+
+        .input-box input::placeholder {
+            color: #64748b;
+        }
+
+        .input-box input:focus {
+            border-color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="brand">
+            <div class="logo">LL</div>
+            <div>
+                <h1>LANLABS Assistant</h1>
+                <span>Soluciones tecnológicas inteligentes</span>
+            </div>
+        </div>
+        <div class="status">● En línea</div>
+    </div>
+
+    <div class="chat" id="chat">
+        <div class="msg bot">
+            Bienvenido al <strong>Asistente de LANLABS</strong>.<br><br>
+            Puedo ayudarle con información sobre nuestros
+            <strong>servicios, productos</strong> y soluciones tecnológicas.<br><br>
+            <em>¿En qué puedo asistirle hoy?</em>
+        </div>
+    </div>
+
+    <div class="input-box">
+        <input
+            id="input"
+            type="text"
+            placeholder="Escriba su consulta..."
+            autocomplete="off"
+        >
+    </div>
+</div>
+
+<script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+
+    function md(text) {
+        return text
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*(.*?)\*/g, "<em>$1</em>")
+            .replace(/\n/g, "<br>");
+    }
+
+    function addMessage(text, sender) {
+        const msg = document.createElement("div");
+        msg.classList.add("msg", sender);
+        msg.innerHTML = sender === "bot" ? md(text) : text;
+        chat.appendChild(msg);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    input.addEventListener("keydown", async e => {
+        if (e.key === "Enter" && input.value.trim()) {
+            const q = input.value;
+            input.value = "";
+            addMessage(q, "user");
+
+            const res = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mensaje: q })
+            });
+
+            const data = await res.json();
+            addMessage(data.respuesta, "bot");
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
